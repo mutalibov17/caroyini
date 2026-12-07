@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GM CAR PARKING SIMULATOR — Ultra-Premium 3D Driving</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="screen active">
+    <div class="loading-backdrop"></div>
+    <div class="loading-content glass-card">
+      <div class="brand-emblem">
+        <div class="bowtie-logo"></div>
+        <span class="brand-tag">UZBEKISTAN EDITION</span>
+      </div>
+      <h1 class="game-title">GM CAR PARKING<br><span class="gold-text">SIMULATOR</span></h1>
+      <p class="loading-subtitle" id="loading-status">Initializing 3D Engine &amp; 32 GM Vehicles...</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="loading-progress"></div>
+      </div>
+      <div class="loading-meta">
+        <span id="loading-percent">0%</span>
+        <span>THREE.JS WEBGL • 60 FPS TARGET</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Persistent Header (Menu & Garage) -->
+  <header id="top-bar" class="hidden">
+    <div class="top-left">
+      <div class="mini-emblem" id="btn-home-logo" title="Main Menu">
+        <div class="bowtie-mini"></div>
+        <div>
+          <div class="top-brand">GM SIMULATOR</div>
+          <div class="top-sub">TASHKENT • ANDIJAN</div>
+        </div>
+      </div>
+    </div>
+    <div class="top-center" id="top-nav-pills">
+      <button class="nav-pill active" data-nav="menu">HOME</button>
+      <button class="nav-pill" data-nav="modes">PLAY MODES</button>
+      <button class="nav-pill" data-nav="garage">GARAGE &amp; DEALERSHIP</button>
+      <button class="nav-pill" data-nav="multiplayer">MULTIPLAYER</button>
+      <button class="nav-pill" data-nav="settings">SETTINGS</button>
+    </div>
+    <div class="top-right">
+      <div class="currency-pill" title="GM Credits (UZS / USD Sim)">
+        <span class="coin-icon">◆</span>
+        <span id="player-money">45,000,000</span>
+        <span class="currency-unit">UZS</span>
+      </div>
+      <div class="stat-pill" title="Player Rank &amp; Stars">
+        <span>★</span>
+        <span id="player-stars">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Menu Screen -->
+  <section id="main-menu" class="screen overlay-screen hidden">
+    <div class="menu-grid">
+      <div class="menu-hero glass-card">
+        <div class="hero-badge">OFFICIAL GM COLLECTION • 32 VEHICLES</div>
+        <h2 class="hero-title">LUXURY DRIVING &amp;<br><span class="gold-text">PRECISION PARKING</span></h2>
+        <p class="hero-desc">
+          Experience Tashkent boulevards, Andijan mahallas, ring highways, and precision parking challenges with realistic physics, full interior cockpits, and deep tuning.
+        </p>
+
+        <div class="selected-car-banner">
+          <div>
+            <div class="label-xs">ACTIVE VEHICLE</div>
+            <div class="active-car-name" id="menu-car-name">Chevrolet Cobalt</div>
+            <div class="active-car-specs" id="menu-car-specs">106 HP • FWD • Plate 01 A 777 AA</div>
+          </div>
+          <button class="btn btn-outline-gold" id="btn-menu-customize">CUSTOMIZE</button>
+        </div>
+
+        <div class="menu-actions">
+          <button class="btn btn-gold btn-xl" id="btn-quick-play">
+            <span>START DRIVING</span>
+            <small>Launch Active Mode</small>
+          </button>
+          <button class="btn btn-dark btn-xl" id="btn-open-modes">
+            <span>GAME MODES</span>
+            <small>6 Playable Modes</small>
+          </button>
+          <button class="btn btn-dark btn-lg" id="btn-open-garage">
+            <span>GARAGE &amp; 32 CARS</span>
+          </button>
+          <button class="btn btn-dark btn-lg" id="btn-open-multiplayer">
+            <span>MULTIPLAYER LOBBY</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-side">
+        <div class="glass-card side-panel">
+          <div class="panel-header">
+            <span class="gold-text">WORLD ENVIRONMENT</span>
+            <span class="badge-live">OPEN WORLD</span>
+          </div>
+          <div class="time-selector">
+            <button class="chip active" data-time="day">☀ Day</button>
+            <button class="chip" data-time="sunset">🌇 Sunset</button>
+            <button class="chip" data-time="night">🌙 Night</button>
+          </div>
+          <div class="panel-header" style="margin-top: 14px;">
+            <span class="gold-text">TRANSMISSION</span>
+          </div>
+          <div class="time-selector">
+            <button class="chip active" data-trans="auto">Automatic (PRND)</button>
+            <button class="chip" data-trans="manual">Manual (1-6 + R)</button>
+          </div>
+          <div class="controls-preview">
+            <div class="label-xs">QUICK CONTROLS</div>
+            <div class="key-grid">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span>
+              <span><kbd>Space</kbd> Handbrake</span>
+              <span><kbd>C</kbd> Camera (5x)</span>
+              <span><kbd>L</kbd> Lights</span>
+              <span><kbd>O</kbd> Open Doors</span>
+              <span><kbd>H</kbd> Horn</span>
+              <span><kbd>E</kbd>/<kbd>Q</kbd> Gear Up/Dn</span>
+              <span><kbd>M</kbd> Auto/Manual</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game Modes Screen -->
+  <section id="modes-screen" class="screen overlay-screen hidden">
+    <div class="modal-container glass-card wide-panel">
+      <div class="section-header">
+        <div>
+          <div class="label-xs">SELECT EXPERIENCE</div>
+          <h2>GAME <span class="gold-text">MODES</span></h2>
+        </div>
+        <button class="btn btn-dark btn-close-screen" data-close="menu">← BACK</button>
+      </div>
+
+      <div class="modes-grid">
+        <div class="mode-card" data-mode="freedrive">
+          <div class="mode-icon">🛣️</div>
+          <div class="mode-tag">OPEN WORLD</div>
+          <h3>Free Drive</h3>
+          <p>Explore Tashkent downtown, Andijan neighborhoods, bridges, gas stations, and tuning garages freely.</p>
+          <div class="mode-reward">Earn Distance &amp; Style Cash</div>
+          <button class="btn btn-gold mode-launch" data-mode="freedrive">LAUNCH FREE DRIVE</button>
+        </div>
+
+        <div class="mode-card" data-mode="parking">
+          <div class="mode-icon">🅿️</div>
+          <div class="mode-tag">10 MISSIONS</div>
+          <h3>Parking Challenge</h3>
+          <p>Master tight malls, parallel street bays, reverse spots, and mahalla alleys with precision steering.</p>
+          <div class="mode-reward">Up to 3,500,000 UZS / Level</div>
+          <div class="level-select-row">
+            <select id="parking-level-select" class="gold-select"></select>
+            <button class="btn btn-gold mode-launch" data-mode="parking">START</button>
+          </div>
+        </div>
+
+        <div class="mode-card" data-mode="racing">
+          <div class="mode-icon">🏁</div>
+          <div class="mode-tag">AI RIVALS</div>
+          <h3>City Racing</h3>
+          <p>Compete in high-speed checkpoint street races through Tashkent avenues against AI GM rivals.</p>
+          <div class="mode-reward">1st Place: 5,000,000 UZS</div>
+          <button class="btn btn-gold mode-launch" data-mode="racing">START RACE</button>
+        </div>
+
+        <div class="mode-card" data-mode="highway">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-tag">TRAFFIC WEAVE</div>
+          <h3>Highway Driving</h3>
+          <p>Push top speed on the Uzbekistan Ring Highway, overtake traffic at close range for combo multipliers.</p>
+          <div class="mode-reward">Near-Miss Bonus Combos</div>
+          <button class="btn btn-gold mode-launch" data-mode="highway">HIT HIGHWAY</button>
+        </div>
+
+        <div class="mode-card" data-mode="drift">
+          <div class="mode-icon">💨</div>
+          <div class="mode-tag">SLIDE &amp; SCORE</div>
+          <h3>Drift Mode</h3>
+          <p>Slide around Chorsu Plaza and wide boulevards. Chain slip angles and speeds to bank huge drift scores.</p>
+          <div class="mode-reward">Score-to-UZS Conversion</div>
+          <button class="btn btn-gold mode-launch" data-mode="drift">START DRIFT</button>
+        </div>
+
+        <div class="mode-card" data-mode="timetrial">
+          <div class="mode-icon">⏱️</div>
+          <div class="mode-tag">BEAT THE CLOCK</div>
+          <h3>Time Trial</h3>
+          <p>Solo technical run from Downtown through the Overpass Bridge to Andijan Gate before time expires.</p>
+          <div class="mode-reward">Gold Medal: 4,000,000 UZS</div>
+          <button class="btn btn-gold mode-launch" data-mode="timetrial">START TRIAL</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Luxury Garage & Dealership Screen -->
+  <section id="garage-screen" class="screen hidden">
+    <div class="garage-layout">
+      <!-- Left: Tuning & Specs Panel -->
+      <div class="garage-left glass-card">
+        <div class="garage-car-header">
+          <div>
+            <div class="label-xs" id="garage-car-category">SEDAN</div>
+            <h2 id="garage-car-name">Chevrolet Cobalt</h2>
+          </div>
+          <div class="garage-price-tag" id="garage-car-status">OWNED</div>
+        </div>
+
+        <div class="spec-bars">
+          <div class="spec-row">
+            <span>Power</span>
+            <div class="spec-track"><div class="spec-fill" id="spec-power"></div></div>
+            <span id="spec-power-val">106 HP</span>
+          </div>
+          <div class="spec-row">
+            <span>Top Speed</span>
+            <div class="spec-track"><div class="spec-fill" id="spec-speed"></div></div>
+            <span id="spec-speed-val">185 km/h</span>
+          </div>
+          <div class="spec-row">
+            <span>Handling</span>
+            <div class="spec-track"><div class="spec-fill" id="spec-handling"></div></div>
+            <span id="spec-handling-val">74</span>
+          </div>
+          <div class="spec-row">
+            <span>Braking</span>
+            <div class="spec-track"><div class="spec-fill" id="spec-braking"></div></div>
+            <span id="spec-braking-val">72</span>
+          </div>
+        </div>
+
+        <!-- Garage Tabs -->
+        <div class="garage-tabs">
+          <button class="gtab active" data-gtab="paint">Paint</button>
+          <button class="gtab" data-gtab="perf">Engine &amp; Susp</button>
+          <button class="gtab" data-gtab="wheels">Wheels &amp; Aero</button>
+          <button class="gtab" data-gtab="plate">Plate &amp; Tint</button>
+        </div>
+
+        <div class="gtab-content active" id="gtab-paint">
+          <div class="label-xs">BODY PAINT FINISH</div>
+          <div class="paint-swatches" id="paint-swatches"></div>
+          <div class="custom-color-row">
+            <label for="custom-paint-picker">Custom Metallic Color:</label>
+            <input type="color" id="custom-paint-picker" value="#d8dde6" />
+          </div>
+        </div>
+
+        <div class="gtab-content" id="gtab-perf">
+          <div class="upgrade-group">
+            <div class="upgrade-header">
+              <span>ENGINE STAGE</span>
+              <span class="gold-text" id="engine-stage-label">Stock</span>
+            </div>
+            <div class="btn-group-3" id="engine-stage-btns">
+              <button class="chip active" data-stage="0">Stock</button>
+              <button class="chip" data-stage="1">Stage 1 (+20%)</button>
+              <button class="chip" data-stage="2">Stage 2 (+45%)</button>
+              <button class="chip" data-stage="3">Stage 3 Turbo (+75%)</button>
+            </div>
+          </div>
+          <div class="upgrade-group">
+            <div class="upgrade-header">
+              <span>SUSPENSION SETUP</span>
+              <span class="gold-text" id="susp-label">Comfort</span>
+            </div>
+            <div class="btn-group-3" id="susp-btns">
+              <button class="chip active" data-susp="0">Comfort</button>
+              <button class="chip" data-susp="1">Sport (-25mm)</button>
+              <button class="chip" data-susp="2">Track Stance (-45mm)</button>
+              <button class="chip" data-susp="3">Off-Road (+40mm)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="gtab-content" id="gtab-wheels">
+          <div class="upgrade-group">
+            <div class="upgrade-header">
+              <span>ALLOY RIMS</span>
+              <span class="gold-text" id="rim-label">GM Stock</span>
+            </div>
+            <div class="btn-group-3" id="rim-btns">
+              <button class="chip active" data-rim="0">GM Stock</button>
+              <button class="chip" data-rim="1">Sport 5-Spoke</button>
+              <button class="chip" data-rim="2">BBS Mesh</button>
+              <button class="chip" data-rim="3">Gold Forged</button>
+              <button class="chip" data-rim="4">Off-Road Bead</button>
+            </div>
+          </div>
+          <div class="upgrade-group">
+            <div class="upgrade-header">
+              <span>REAR SPOILER</span>
+              <span class="gold-text" id="spoiler-label">None</span>
+            </div>
+            <div class="btn-group-3" id="spoiler-btns">
+              <button class="chip active" data-spoiler="0">None</button>
+              <button class="chip" data-spoiler="1">Lip</button>
+              <button class="chip" data-spoiler="2">Sport Wing</button>
+              <button class="chip" data-spoiler="3">GT Carbon</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="gtab-content" id="gtab-plate">
+          <div class="upgrade-group">
+            <div class="upgrade-header">
+              <span>UZBEKISTAN LICENSE PLATE</span>
+              <span class="gold-text">1,200,000 UZS</span>
+            </div>
+            <div class="plate-editor-row">
+              <input type="text" id="plate-region-input" maxlength="2" value="01" class="plate-input small" title="Region (01 Tashkent, 60 Andijan)" />
+              <input type="text" id="plate-text-input" maxlength="8" value="A 777 AA" class="plate-input" title="Plate Number" />
+              <button class="btn btn-gold btn-sm" id="btn-apply-plate">APPLY</button>
+            </div>
+            <div class="plate-presets">
+              <button class="chip plate-preset" data-reg="01" data-num="A 777 AA">01 A 777 AA</button>
+              <button class="chip plate-preset" data-reg="60" data-num="Z 555 ZZ">60 Z 555 ZZ</button>
+              <button class="chip plate-preset" data-reg="01" data-num="VIP 001">01 VIP 001</button>
+            </div>
+          </div>
+          <div class="upgrade-group">
+            <div class="upgrade-header">
+              <span>WINDOW TINT</span>
+              <span class="gold-text" id="tint-label">Clear</span>
+            </div>
+            <div class="btn-group-3" id="tint-btns">
+              <button class="chip active" data-tint="0">Clear</button>
+              <button class="chip" data-tint="1">35% Smoke</button>
+              <button class="chip" data-tint="2">75% Dark</button>
+              <button class="chip" data-tint="3">95% Limo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="garage-primary-actions">
+          <button class="btn btn-gold" id="btn-garage-buy-select">SELECT VEHICLE</button>
+          <button class="btn btn-dark" id="btn-garage-sell">SELL CAR</button>
+        </div>
+      </div>
+
+      <!-- Top-Right Preview Controls -->
+      <div class="garage-preview-controls glass-card">
+        <button class="btn btn-dark btn-sm" id="btn-garage-doors">🚪 Doors</button>
+        <button class="btn btn-dark btn-sm" id="btn-garage-lights">💡 Lights</button>
+        <button class="btn btn-dark btn-sm" id="btn-garage-rotate">⟳ Auto-Spin</button>
+        <button class="btn btn-gold btn-sm" id="btn-garage-drive">▶ DRIVE NOW</button>
+        <button class="btn btn-dark btn-sm btn-close-screen" data-close="menu">✕</button>
+      </div>
+
+      <!-- Bottom: 32-Vehicle Animated Carousel -->
+      <div class="garage-bottom glass-card">
+        <div class="carousel-toolbar">
+          <div class="carousel-filters">
+            <button class="chip active" data-filter="all">All (32)</button>
+            <button class="chip" data-filter="sedan">Sedans</button>
+            <button class="chip" data-filter="suv">SUVs &amp; Crossovers</button>
+            <button class="chip" data-filter="sport">Muscle &amp; Sport</button>
+            <button class="chip" data-filter="utility">Micro &amp; Utility</button>
+            <button class="chip" data-filter="owned">My Garage</button>
+          </div>
+          <div class="carousel-nav">
+            <input type="text" id="car-search-input" class="search-input" placeholder="Search Chevrolet..." />
+            <button class="btn btn-dark btn-sm" id="btn-carousel-prev">◀</button>
+            <button class="btn btn-dark btn-sm" id="btn-carousel-next">▶</button>
+          </div>
+        </div>
+        <div class="car-carousel" id="car-carousel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Multiplayer Lobby Screen -->
+  <section id="multiplayer-screen" class="screen overlay-screen hidden">
+    <div class="modal-container glass-card">
+      <div class="section-header">
+        <div>
+          <div class="label-xs">MULTIPLAYER-READY ARCHITECTURE</div>
+          <h2>ONLINE <span class="gold-text">LOBBY</span></h2>
+        </div>
+        <button class="btn btn-dark btn-close-screen" data-close="menu">← BACK</button>
+      </div>
+
+      <div class="mp-grid">
+        <div class="mp-panel">
+          <label class="label-xs">DRIVER NICKNAME</label>
+          <input type="text" id="mp-nickname" class="gold-input" value="TashkentDriver" maxlength="16" />
+
+          <label class="label-xs" style="margin-top:12px;">ROOM CODE (LIVE MULTI-TAB SYNC + SIMULATED PLAYERS)</label>
+          <div class="plate-editor-row">
+            <input type="text" id="mp-room-code" class="gold-input" value="UZ-TASHKENT-01" maxlength="18" />
+            <button class="btn btn-gold" id="btn-mp-join">CREATE / JOIN</button>
+          </div>
+
+          <label class="label-xs" style="margin-top:12px;">OPTIONAL WEBSOCKET RELAY URL</label>
+          <input type="text" id="mp-ws-url" class="gold-input" placeholder="ws://localhost:8081 (optional)" />
+
+          <div class="mp-toggle-row">
+            <label><input type="checkbox" id="mp-ai-peers" checked /> Populate room with simulated online GM drivers</label>
+          </div>
+          <p class="mp-note">
+            Tip: Open a second browser tab to this same page and join the same Room Code to see real-time BroadcastChannel multiplayer sync!
+          </p>
+        </div>
+
+        <div class="mp-panel">
+          <div class="panel-header">
+            <span class="gold-text">ACTIVE ROOM ROSTER</span>
+            <span class="badge-live" id="mp-status-badge">READY</span>
+          </div>
+          <div id="mp-roster-list" class="mp-roster"></div>
+          <button class="btn btn-gold btn-xl" id="btn-mp-launch" style="width:100%;margin-top:12px;">
+            ENTER OPEN WORLD SESSION
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings Screen -->
+  <section id="settings-screen" class="screen overlay-screen hidden">
+    <div class="modal-container glass-card">
+      <div class="section-header">
+        <div>
+          <div class="label-xs">SYSTEM &amp; CONTROLS</div>
+          <h2>SIMULATOR <span class="gold-text">SETTINGS</span></h2>
+        </div>
+        <button class="btn btn-dark btn-close-screen" data-close="menu">← BACK</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="setting-item">
+          <div>
+            <strong>Graphics Quality</strong>
+            <small>Shadows, reflections &amp; draw distance</small>
+          </div>
+          <select id="set-quality" class="gold-select">
+            <option value="high">Ultra (Shadows + High DPR)</option>
+            <option value="medium" selected>Balanced (60 FPS Target)</option>
+            <option value="low">Performance (Mobile Optimized)</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <strong>Steering Control Style</strong>
+            <small>Choose touch/mouse steering layout</small>
+          </div>
+          <select id="set-control-mode" class="gold-select">
+            <option value="auto">Auto (Touch on Mobile, Keys on PC)</option>
+            <option value="wheel">Show On-Screen Steering Wheel</option>
+            <option value="buttons">Show Touch Arrow Pedals</option>
+            <option value="keyboard">Keyboard Only (Minimal HUD)</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <strong>Transmission Default</strong>
+            <small>Automatic PRND or 6-Speed Manual</small>
+          </div>
+          <select id="set-transmission" class="gold-select">
+            <option value="auto">Automatic</option>
+            <option value="manual">Manual</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <strong>Master Sound Volume</strong>
+            <small>Engine, tires, horn &amp; ambient city</small>
+          </div>
+          <input type="range" id="set-volume" min="0" max="100" value="75" class="gold-range" />
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <strong>Traffic Density</strong>
+            <small>AI GM vehicles on Tashkent &amp; Highway</small>
+          </div>
+          <select id="set-traffic" class="gold-select">
+            <option value="18">Dense City (18 Cars)</option>
+            <option value="10" selected>Normal (10 Cars)</option>
+            <option value="4">Light (4 Cars)</option>
+            <option value="0">Empty Roads</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <strong>Reset Career Progress</strong>
+            <small>Restore default 45,000,000 UZS &amp; starter Cobalt</small>
+          </div>
+          <button class="btn btn-danger btn-sm" id="btn-reset-save">RESET SAVE</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- In-Game Driving HUD -->
+  <div id="game-hud" class="hidden">
+    <!-- Top HUD Strip -->
+    <div class="hud-top">
+      <div class="hud-top-left glass-pill">
+        <button class="hud-icon-btn" id="btn-hud-pause" title="Pause (Esc)">☰</button>
+        <div class="hud-mode-info">
+          <div class="hud-mode-title" id="hud-mode-name">FREE DRIVE</div>
+          <div class="hud-objective" id="hud-objective">Explore Tashkent &amp; Andijan • Drive to Gas or Tuning</div>
+        </div>
+      </div>
+
+      <div class="hud-top-center glass-pill" id="hud-mission-pill">
+        <div class="mission-metric">
+          <span class="label-xs" id="hud-metric1-label">TIMER</span>
+          <strong id="hud-metric1-val">00:00</strong>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="mission-metric">
+          <span class="label-xs" id="hud-metric2-label">SCORE</span>
+          <strong class="gold-text" id="hud-metric2-val">0 UZS</strong>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="mission-metric">
+          <span class="label-xs" id="hud-metric3-label">ZONE</span>
+          <strong id="hud-metric3-val">Tashkent</strong>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="minimap-wrap glass-card">
+          <canvas id="minimap-canvas" width="144" height="144"></canvas>
+          <div class="minimap-label" id="hud-district">TASHKENT CENTER</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Prompt Toast (Gas Station / Tuning / Dealership / Parking Precision) -->
+    <div id="hud-prompt" class="hud-prompt hidden">
+      <span id="hud-prompt-text">Press F or tap Refuel</span>
+      <button class="btn btn-gold btn-sm" id="btn-hud-prompt-action">ACTION</button>
+    </div>
+
+    <!-- Drift / Near Miss Floating Banner -->
+    <div id="hud-combo-banner" class="hud-combo hidden">
+      <div class="combo-title" id="hud-combo-title">DRIFTING</div>
+      <div class="combo-score gold-text" id="hud-combo-score">+0</div>
+    </div>
+
+    <!-- Interactive Vehicle Toolbar -->
+    <div class="hud-car-toolbar glass-pill">
+      <button class="tool-btn" id="btn-cam" title="Switch Camera (C)">📷 <span id="hud-cam-name">Chase</span></button>
+      <button class="tool-btn" id="btn-lights" title="Headlights (L)">💡 Lights</button>
+      <button class="tool-btn" id="btn-hazards" title="Hazard Blinkers (B)">⚠ Hazard</button>
+      <button class="tool-btn" id="btn-doors" title="Open/Close Doors (O)">🚪 Doors</button>
+      <button class="tool-btn" id="btn-horn" title="Horn (H)">📢 Horn</button>
+      <button class="tool-btn" id="btn-trans-toggle" title="Auto/Manual (M)">⚙ <span id="hud-trans-mode">AUTO</span></button>
+      <button class="tool-btn" id="btn-time-toggle" title="Time of Day">☀ Day</button>
+      <button class="tool-btn" id="btn-respawn" title="Reset Car (R)">↺ Reset</button>
+    </div>
+
+    <!-- Bottom Cluster: Speedometer, RPM, Fuel, Damage, Gear -->
+    <div class="hud-bottom-center">
+      <div class="cluster-panel glass-card">
+        <div class="cluster-bars">
+          <div class="mini-bar-row">
+            <span>FUEL</span>
+            <div class="mini-track"><div class="mini-fill fuel-fill" id="hud-fuel-bar"></div></div>
+            <span id="hud-fuel-pct">100%</span>
+          </div>
+          <div class="mini-bar-row">
+            <span>DMG</span>
+            <div class="mini-track"><div class="mini-fill dmg-fill" id="hud-dmg-bar"></div></div>
+            <span id="hud-dmg-pct">100%</span>
+          </div>
+        </div>
+
+        <div class="gauge-core">
+          <div class="rpm-arc-wrap">
+            <canvas id="cluster-canvas" width="220" height="118"></canvas>
+            <div class="digital-speed">
+              <span id="hud-speed">0</span>
+              <small>KM/H</small>
+            </div>
+          </div>
+          <div class="gear-box">
+            <div class="gear-indicator" id="hud-gear">P</div>
+            <div class="gear-btns">
+              <button class="gear-step-btn" id="btn-gear-up" title="Shift Up (E)">▲</button>
+              <button class="gear-step-btn" id="btn-gear-dn" title="Shift Down (Q)">▼</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch & Steering Wheel Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <!-- Left Side: Steering Wheel OR Left/Right Buttons -->
+      <div class="touch-left">
+        <div id="steering-wheel-wrap" class="steering-wheel-wrap hidden">
+          <div id="steering-wheel-disc" class="steering-wheel-disc">
+            <div class="wheel-rim"></div>
+            <div class="wheel-spoke-h"></div>
+            <div class="wheel-spoke-v"></div>
+            <div class="wheel-hub">GM</div>
+          </div>
+        </div>
+        <div id="steer-buttons-wrap" class="steer-buttons-wrap">
+          <button class="touch-btn steer-btn" id="touch-left">◀</button>
+          <button class="touch-btn steer-btn" id="touch-right">▶</button>
+        </div>
+      </div>
+
+      <!-- Right Side: Pedals -->
+      <div class="touch-right">
+        <button class="touch-btn handbrake-btn" id="touch-handbrake">P<br><small>BRAKE</small></button>
+        <button class="touch-btn brake-btn" id="touch-brake">BRAKE<br><small>REV</small></button>
+        <button class="touch-btn gas-btn" id="touch-gas">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-box glass-card">
+      <div class="label-xs">SIMULATION PAUSED</div>
+      <h2>GAME <span class="gold-text">PAUSED</span></h2>
+      <div class="modal-actions">
+        <button class="btn btn-gold" id="btn-resume">RESUME DRIVING</button>
+        <button class="btn btn-dark" id="btn-pause-repair">REPAIR &amp; REFUEL (250,000 UZS)</button>
+        <button class="btn btn-dark" id="btn-pause-garage">OPEN GARAGE</button>
+        <button class="btn btn-dark" id="btn-pause-modes">CHANGE MODE</button>
+        <button class="btn btn-danger" id="btn-pause-menu">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission Complete / Result Modal -->
+  <div id="result-modal" class="modal-backdrop hidden">
+    <div class="modal-box glass-card">
+      <div class="label-xs" id="result-tag">MISSION COMPLETE</div>
+      <h2 id="result-title" class="gold-text">PERFECT PARK!</h2>
+      <div class="result-stars" id="result-stars">★★★</div>
+      <div class="result-stats" id="result-stats"></div>
+      <div class="modal-actions">
+        <button class="btn btn-gold" id="btn-result-next">NEXT / REPLAY</button>
+        <button class="btn btn-dark" id="btn-result-garage">OPEN GARAGE</button>
+        <button class="btn btn-dark" id="btn-result-menu">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast-container"></div>
+
+  <!-- Three.js & Modular ES6 Scripts (file:// & http:// compatible) -->
+  <script src="assets/vendor/three.min.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/textures.js"></script>
+  <script defer src="js/carBuilder.js"></script>
+  <script defer src="js/worldBuilder.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/traffic.js"></script>
+  <script defer src="js/multiplayer.js"></script>
+  <script defer src="js/garage.js"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>
